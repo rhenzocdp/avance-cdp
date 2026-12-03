@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newen Antu · Urbanización</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .redes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .redes button { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--linea); border-radius: 9px; padding: 9px 14px; font: 600 13px inherit; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; min-width: 150px; }
+  .redes button small { color: var(--suave); font-weight: 500; font-size: 11.5px; margin-top: 2px; }
+  .redes button.on { border-color: var(--sol); background: #2c2210; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpis div { background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 10px 12px; }
+  .kpis span { color: var(--suave); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+  .kpis b { display: block; font-size: 22px; margin-top: 2px; }
+  .cuerpo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .plano { position: sticky; top: 70px; background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; }
+  .plano svg { display: block; width: 100%; height: 62vh; touch-action: none; background: #15181b; cursor: grab; }
+  .plano .pie { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; font-size: 12px; color: var(--suave); flex-wrap: wrap; }
+  .plano .fondo { fill: none; stroke: #3a4048; stroke-width: .12; }
+  .plano .tr { fill: none; stroke-width: .55; stroke-linecap: round; cursor: pointer; }
+  .plano .tr.sin { stroke: #4b525b; stroke-width: .3; }
+  .plano .pt { stroke: #121416; stroke-width: .15; cursor: pointer; }
+  .plano .sel { stroke: #fff !important; stroke-width: .9 !important; }
+  .lista { display: grid; gap: 10px; }
+  .grupo { background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio); }
+  .grupo > summary { padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: center; font-weight: 700; font-size: 13.5px; list-style: none; }
+  .grupo > summary::-webkit-details-marker { display: none; }
+  .grupo > summary small { color: var(--suave); font-weight: 600; white-space: nowrap; }
+  .sub { padding: 4px 12px 2px; color: var(--sol-claro); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+  .it { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 8px 12px; border-top: 1px solid var(--linea); align-items: center; }
+  .it .n { font-size: 13px; }
+  .it .n small { display: block; color: var(--suave); font-size: 11.5px; margin-top: 1px; }
+  .it .n small.atr { color: #f4a19c; }
+  .it.hl { background: #2c2210; }
+  .pct { display: flex; border: 1px solid var(--linea); border-radius: 7px; overflow: hidden; }
+  .pct button { background: var(--tarjeta); color: var(--suave); border: 0; min-width: 36px; min-height: 38px; font: 600 12px inherit; font-family: inherit; cursor: pointer; }
+  .pct button.on { background: var(--sol); color: #1b1305; }
+  .pct button.on.full { background: var(--ok); color: #0c1a12; }
+  .filtro { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+  .filtro input { flex: 1 1 200px; min-height: 38px; font-size: 16px; }
+  .filtro .chip { cursor: pointer; }
+  .chip[hidden] { display: none; }
+  @media (max-width: 860px) {
+    .cuerpo { grid-template-columns: 1fr; }
+    .plano { position: static; }
+    .plano svg { height: 46vh; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .redes button { min-width: 0; flex: 1 1 40%; }
+  }
+</style>
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="index.html"><div class="sol"></div><div><b>Newen Antu · Urbanización</b><small>Partidas del Plan Maestro por red</small></div></a>
+  <div class="acciones"><a class="btn" href="index.html">← Inicio</a></div>
+</header>
+<main class="contenedor" style="max-width:1400px">
+  <div class="redes" id="redes"></div>
+  <div class="kpis">
+    <div><span>Avance de la red</span><b id="kReal" style="color:var(--sol)">—</b></div>
+    <div><span>Programado a hoy</span><b id="kProg">—</b></div>
+    <div><span>Partidas atrasadas</span><b id="kAtr">—</b></div>
+    <div><span>Partidas</span><b id="kN">—</b></div>
+  </div>
+  <div class="cuerpo">
+    <section class="plano">
+      <svg id="svg"></svg>
+      <div class="pie"><span id="pSel">Toca un tramo o cámara para ver sus partidas · rueda o pellizco para acercar</span><span id="pLey"></span></div>
+    </section>
+    <section>
+      <div class="filtro"><input id="q" placeholder="Buscar partida, tramo o cámara (ej. CI N°5, Nudo 7)" autocomplete="off"><span class="chip" id="fAtr">Solo atrasadas</span><span class="chip" id="fLimpiar" hidden>✕ Quitar selección</span></div>
+      <div class="lista" id="lista"></div>
+    </section>
+  </div>
+</main>
+<script src="datos.js"></script>
+<script src="sync.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STORAGE_KEY = 'NA_V7_URB';
+const REDES = [['as', 'Aguas servidas', '3.1'], ['ap', 'Agua potable', '3.2'], ['all', 'Aguas lluvias', '3.3'], ['pav', 'Pavimentación', '3.4']];
+const fx = s => { const [y, m, d] = String(s).split('-'); return d ? `${d}-${m}-${y}` : ''; };
+const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+const tD = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+function mezcla(a, b, t) { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+const colorPct = p => p == null ? '#4b525b' : p <= 0 ? '#5a616b' : p >= 100 ? '#4fb477' : mezcla('#f5a524', '#4fb477', p / 100);
+
+let ITEMS = [], PL = {}, red = 'as', sel = '', soloAtr = false;
+let projectData = {};
+try { projectData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) { projectData = {}; }
+const st = it => ((projectData[it.red] || {})[it.id] || {}).pct || 0;
+function setPct(it, v) { (projectData[it.red] = projectData[it.red] || {})[it.id] = { pct: v };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData)); NA_SYNC.guardar('URB', projectData); }
+const atrasada = it => tD(it.f) < hoy.getTime() && st(it) < 100;
+function resumen(list) {
+  if (!list.length) return { real: 0, prog: 0, atr: 0 };
+  return { real: list.reduce((a, it) => a + st(it), 0) / list.length,
+    prog: list.filter(it => tD(it.f) <= hoy.getTime()).length / list.length * 100, atr: list.filter(atrasada).length };
+}
+
+function pintarRedes() {
+  $('#redes').innerHTML = REDES.map(([k, t, c]) => { const r = resumen(ITEMS.filter(i => i.red === k));
+    return `<button data-r="${k}" class="${k === red ? 'on' : ''}">${c} ${t}<small>${Math.round(r.real)}% real · ${ITEMS.filter(i => i.red === k).length} partidas${r.atr ? ' · ' + r.atr + ' atrasadas' : ''}</small></button>`; }).join('');
+  $('#redes').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { red = b.dataset.r; sel = ''; pintarTodo(); });
+}
+function pintarKpis() {
+  const L = ITEMS.filter(i => i.red === red), r = resumen(L);
+  $('#kReal').textContent = r.real.toFixed(1) + '%'; $('#kProg').textContent = r.prog.toFixed(1) + '%';
+  $('#kAtr').textContent = r.atr; $('#kAtr').style.color = r.atr ? '#f4a19c' : '#c8f0d6'; $('#kN').textContent = L.length;
+}
+
+/* PLANO: mismo tramificado que la app SGC; cada tramo/cámara se pinta con el promedio de sus partidas enlazadas */
+let vb = null;
+function pintarPlano() {
+  const D = PL[red], s = $('#svg');
+  if (!D) { s.innerHTML = ''; return; }
+  const porU = {}; ITEMS.filter(i => i.red === red).forEach(i => i.u.forEach(u => (porU[u] = porU[u] || []).push(i)));
+  const pctU = u => porU[u] ? porU[u].reduce((a, i) => a + st(i), 0) / porU[u].length : null;
+  const P = g => g.map(q => q[0].toFixed(2) + ',' + (-q[1]).toFixed(2)).join(' ');
+  if (!vb) { const xs = [], ys = []; D.tramos.forEach(t => t.g.forEach(p => { xs.push(p[0]); ys.push(p[1]); }));
+    vb = [Math.min(...xs) - 6, -Math.max(...ys) - 6, Math.max(...xs) - Math.min(...xs) + 12, Math.max(...ys) - Math.min(...ys) + 12]; }
+  let h = D.fondo.map(p => `<polyline class="fondo" points="${P(p)}"/>`).join('');
+  (D.puntos || []).forEach(p => { const polys = p.poly && p.poly.length ? (Array.isArray(p.poly[0][0]) ? p.poly : [p.poly]) : null; if (!polys) return;
+    const v = pctU(p.id); h += polys.map(Q => `<polygon class="pt${p.id === sel ? ' sel' : ''}" data-u="${esc(p.id)}" points="${P(Q)}" fill="${colorPct(v)}" fill-opacity="${v == null ? .25 : .75}"/>`).join(''); });
+  D.tramos.forEach(t => { const v = pctU(t.id);
+    h += `<polyline class="tr${v == null ? ' sin' : ''}${t.id === sel ? ' sel' : ''}" data-u="${esc(t.id)}" points="${P(t.g)}"${v == null ? '' : ` stroke="${colorPct(v)}"`}/>`; });
+  (D.puntos || []).forEach(p => { if (p.poly && p.poly.length) return; const v = pctU(p.id);
+    h += `<circle class="pt${p.id === sel ? ' sel' : ''}" data-u="${esc(p.id)}" cx="${p.xy[0]}" cy="${-p.xy[1]}" r="${v == null ? .45 : .7}" fill="${colorPct(v)}"/>`; });
+  s.innerHTML = h; s.setAttribute('viewBox', vb.join(' '));
+  $('#pLey').innerHTML = `<span style="color:#4fb477">■</span> terminado · <span style="color:#f5a524">■</span> en avance · <span style="color:#5a616b">■</span> sin iniciar · <span style="color:#4b525b">—</span> sin partida en el plan`;
+  $('#pSel').textContent = sel ? `${sel}: ${(porU[sel] || []).length} partida(s) del plan` : 'Toca un tramo o cámara para ver sus partidas · rueda o pellizco para acercar';
+}
+(function panZoom() {
+  const s = $('#svg'), pts = new Map(); let ini = null, moved = false;
+  const aSvg = (x, y) => { const r = s.getBoundingClientRect(), k = Math.max(vb[2] / r.width, vb[3] / r.height); return [vb[0] + (x - r.left) * k, vb[1] + (y - r.top) * k, k]; };
+  s.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = aSvg(e.clientX, e.clientY), f = e.deltaY > 0 ? 1.15 : 1 / 1.15;
+    vb = [x - (x - vb[0]) * f, y - (y - vb[1]) * f, vb[2] * f, vb[3] * f]; s.setAttribute('viewBox', vb.join(' ')); }, { passive: false });
+  s.addEventListener('pointerdown', e => { s.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); ini = { vb: vb.slice(), pts: new Map(pts) }; moved = false; });
+  s.addEventListener('pointermove', e => { if (!pts.has(e.pointerId) || !ini) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const r = s.getBoundingClientRect(), k = Math.max(ini.vb[2] / r.width, ini.vb[3] / r.height);
+    if (pts.size === 1) { const [a] = ini.pts.values(), [b] = pts.values(), dx = b[0] - a[0], dy = b[1] - a[1]; if (Math.hypot(dx, dy) > 4) moved = true;
+      vb = [ini.vb[0] - dx * k, ini.vb[1] - dy * k, ini.vb[2], ini.vb[3]]; }
+    else if (pts.size === 2 && ini.pts.size === 2) { moved = true; const [a1, a2] = ini.pts.values(), [b1, b2] = pts.values();
+      const f = Math.hypot(a1[0] - a2[0], a1[1] - a2[1]) / Math.max(1, Math.hypot(b1[0] - b2[0], b1[1] - b2[1]));
+      const cx = ini.vb[0] + ((a1[0] + a2[0]) / 2 - r.left) * k, cy = ini.vb[1] + ((a1[1] + a2[1]) / 2 - r.top) * k;
+      vb = [cx - (cx - ini.vb[0]) * f, cy - (cy - ini.vb[1]) * f, ini.vb[2] * f, ini.vb[3] * f]; }
+    s.setAttribute('viewBox', vb.join(' ')); });
+  const fin = e => { pts.delete(e.pointerId); if (!pts.size) { if (!moved && e.type === 'pointerup') { const el = document.elementFromPoint(e.clientX, e.clientY);
+      const u = el && el.closest && el.closest('[data-u]'); elegir(u ? u.dataset.u : ''); } ini = null; } else ini = { vb: vb.slice(), pts: new Map(pts) }; };
+  s.addEventListener('pointerup', fin); s.addEventListener('pointercancel', fin);
+})();
+function elegir(u) { sel = sel === u ? '' : u; pintarPlano(); pintarLista(); $('#fLimpiar').hidden = !sel;
+  if (sel) { const el = document.querySelector('.it.hl'); if (el && innerWidth > 860) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+
+function pintarLista() {
+  const q = $('#q').value.trim().toLowerCase();
+  let L = ITEMS.filter(i => i.red === red);
+  if (sel) L = L.filter(i => i.u.includes(sel));
+  if (soloAtr) L = L.filter(atrasada);
+  if (q) L = L.filter(i => (i.id + ' ' + i.g.join(' ') + ' ' + i.n + ' ' + i.u.join(' ')).toLowerCase().includes(q));
+  const grupos = new Map(); L.forEach(i => { const k = i.g[0] || 'Partidas'; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(i); });
+  const abrir = sel || q || soloAtr || grupos.size <= 2;
+  let h = '';
+  let gi = 0;
+  grupos.forEach((its, g) => { const r = resumen(its); let sub = null;
+    h += `<details class="grupo"${abrir || !gi++ ? ' open' : ''}><summary><span>${esc(g)}</span><small>${Math.round(r.real)}% · ${its.length} partidas${r.atr ? ` · <span style="color:#f4a19c">${r.atr} atrasadas</span>` : ''}</small></summary>`;
+    its.forEach(i => { const sg = i.g.slice(1).join(' · '); if (sg !== sub) { sub = sg; if (sg) h += `<div class="sub">${esc(sg)}</div>`; }
+      const v = st(i);
+      h += `<div class="it${sel && i.u.includes(sel) ? ' hl' : ''}"><div class="n">${esc(i.n)}<small class="${atrasada(i) ? 'atr' : ''}">${esc(i.id)} · plan ${fx(i.s)} → ${fx(i.f)}${atrasada(i) ? ' · atrasada' : ''}${i.u.length ? ' · ' + esc(i.u.join(', ')) : ''}</small></div>
+        <div class="pct" data-id="${esc(i.id)}">${[0, 25, 50, 75, 100].map(p => `<button data-p="${p}" class="${v === p ? 'on' : ''}${p === 100 ? ' full' : ''}">${p}</button>`).join('')}</div></div>`; });
+    h += `</details>`; });
+  $('#lista').innerHTML = h || '<p class="chip">Sin partidas con ese filtro.</p>';
+  $('#lista').querySelectorAll('.pct').forEach(c => c.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return;
+    const it = ITEMS.find(x => x.id === c.dataset.id && x.red === red); setPct(it, +b.dataset.p);
+    c.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); pintarRedes(); pintarKpis(); pintarPlano(); });
+}
+function pintarTodo() { pintarRedes(); pintarKpis(); vb = null; pintarPlano(); pintarLista(); $('#fLimpiar').hidden = !sel; }
+$('#q').oninput = pintarLista;
+$('#fAtr').onclick = () => { soloAtr = !soloAtr; $('#fAtr').classList.toggle('aviso', soloAtr); pintarLista(); };
+$('#fLimpiar').onclick = () => elegir('');
+
+(async () => {
+  const [U, ...planos] = await Promise.all([fetch('urbanizacion.json').then(r => r.json()), ...REDES.map(([k]) => fetch(`tramos/NA_${k}.json`).then(r => r.json()))]);
+  ITEMS = U.items; REDES.forEach(([k], i) => { PL[k] = planos[i]; });
+  pintarTodo();
+  const n = await NA_SYNC.cargar('URB', projectData);
+  if (n) { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData)); pintarRedes(); pintarKpis(); pintarPlano(); pintarLista(); }
+})();
+}
+</script>
+</body>
+</html>

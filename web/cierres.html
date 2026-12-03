@@ -609,6 +609,8 @@
     </div>
   </div>
 
+  <script src="datos.js"></script>
+  <script src="sync.js"></script>
   <script>
     /*************************************************************************
      * 1. PARÁMETROS MAESTROS DEL MÓDULO (BLOQUE 1)
@@ -704,6 +706,7 @@
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData));
+      if (typeof NA_SYNC !== 'undefined') NA_SYNC.guardar('CIE', projectData);   // avance compartido (sync.js)
     }
 
     /*************************************************************************
@@ -1401,6 +1404,7 @@
       initData();
       initUIControls();
       renderAll();
+      if (typeof NA_SYNC !== 'undefined') NA_SYNC.cargar('CIE', projectData).then(n => { if (n) { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData)); renderAll(); } });
     });
   </script>
 </body>

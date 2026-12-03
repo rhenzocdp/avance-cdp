@@ -17,3 +17,9 @@ USO SEMANAL
 - Supervisor, plan de ataque y firmas se cambian en la hoja CONFIG APP de la planilla.
 
 Si se cambia Codigo.gs: Implementar > Administrar implementaciones > editar > Nueva versión (la URL no cambia).
+
+AVANCE COMPARTIDO (Cierres, Terminaciones y Urbanización) — 03-12-2026
+1. Pegar el nuevo script\Codigo.gs en la planilla de la pizarra y publicar "Nueva versión" (la URL no cambia).
+2. En la hoja CONFIG APP agregar una fila: columna A "Clave edición", columna B la clave que quieras.
+3. En cada equipo donde se haya ingresado avance, abrir Cierres y Terminaciones una vez, tocar el indicador ☁ (abajo a la izquierda)
+   e ingresar la clave: el avance de ese equipo se sube a la planilla (hoja AVANCE MODULOS, se crea sola).

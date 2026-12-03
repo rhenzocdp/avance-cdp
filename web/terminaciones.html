@@ -918,6 +918,8 @@
     </div>
   </div>
 
+  <script src="datos.js"></script>
+  <script src="sync.js"></script>
   <script>
     /*************************************************************************
      * BLOQUE 1 — PARÁMETROS DEL MÓDULO Y LISTADOS A / B
@@ -1002,6 +1004,7 @@
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData));
+      if (typeof NA_SYNC !== 'undefined') NA_SYNC.guardar('TERM', projectData);   // avance compartido (sync.js)
     }
 
     /*************************************************************************
@@ -1599,6 +1602,7 @@
       populateFastModeSelect();
       initData();
       renderAll();
+      if (typeof NA_SYNC !== 'undefined') NA_SYNC.cargar('TERM', projectData).then(n => { if (n) { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectData)); renderAll(); } });
     });
   </script>
 </body>

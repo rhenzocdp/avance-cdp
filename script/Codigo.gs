@@ -48,7 +48,61 @@ function construirDatos_() {
       if (hAv) curva = hAv.getRange('A1:F200').getDisplayValues();
     } catch (e) { /* sin acceso a la planilla de avances */ }
   }
-  return calcularPlan(leer('PIZARRA'), leer('PROJECT OG'), cfg, curva);
+  var d = calcularPlan(leer('PIZARRA'), leer('PROJECT OG'), cfg, curva);
+  d.modulos = leerModulos_(ss);
+  return d;
+}
+
+/* ===== Avance compartido de los módulos Cierres, Terminaciones y Urbanización (03-12-2026) =====
+ * Hoja «AVANCE MODULOS»: una fila por tarea (modulo | ruta | estado JSON | fecha | usuario).
+ * El visor guarda con POST (texto JSON) y lee todo en doGet → datos.modulos = { MODULO: { ruta: estado } }.
+ * Escribir exige la «Clave edición» de CONFIG APP. */
+var HOJA_MOD = 'AVANCE MODULOS';
+function hojaModulos_(ss) {
+  var h = ss.getSheetByName(HOJA_MOD);
+  if (!h) {
+    h = ss.insertSheet(HOJA_MOD);
+    h.getRange(1, 1, 1, 5).setValues([['modulo', 'ruta', 'estado', 'fecha', 'usuario']]).setFontWeight('bold');
+    h.setFrozenRows(1);
+  }
+  return h;
+}
+function leerModulos_(ss) {
+  var h = ss.getSheetByName(HOJA_MOD), out = {};
+  if (!h || h.getLastRow() < 2) return out;
+  h.getRange(2, 1, h.getLastRow() - 1, 3).getValues().forEach(function (r) {
+    var m = String(r[0]), k = String(r[1]);
+    if (!m || !k) return;
+    try { (out[m] = out[m] || {})[k] = JSON.parse(r[2]); } catch (e) { /* fila dañada */ }
+  });
+  return out;
+}
+function doPost(e) {
+  var res;
+  try {
+    var p = JSON.parse(e.postData.contents || '{}');
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), clave = '';
+    ss.getSheetByName('CONFIG APP').getDataRange().getDisplayValues().forEach(function (r) {
+      if (String(r[0]).trim() === 'Clave edición') clave = String(r[1]).trim();
+    });
+    if (!clave) throw new Error('Falta la «Clave edición» en la hoja CONFIG APP.');
+    if (String(p.clave || '').trim() !== clave) throw new Error('Clave de edición incorrecta.');
+    if (!/^[A-Z]{2,10}$/.test(String(p.modulo || ''))) throw new Error('Módulo no válido.');
+    var cambios = p.cambios || {}, rutas = Object.keys(cambios);
+    var lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      var h = hojaModulos_(ss), n = h.getLastRow(), idx = {};
+      if (n >= 2) h.getRange(2, 1, n - 1, 2).getValues().forEach(function (r, i) { idx[r[0] + '|' + r[1]] = i + 2; });
+      var ahora = new Date(), quien = String(p.usuario || '').slice(0, 60), nuevas = [];
+      rutas.forEach(function (k) {
+        var fila = [p.modulo, k, JSON.stringify(cambios[k]), ahora, quien], at = idx[p.modulo + '|' + k];
+        if (at) h.getRange(at, 1, 1, 5).setValues([fila]); else nuevas.push(fila);
+      });
+      if (nuevas.length) h.getRange(h.getLastRow() + 1, 1, nuevas.length, 5).setValues(nuevas);
+    } finally { lock.releaseLock(); }
+    res = { ok: true, n: rutas.length };
+  } catch (err) { res = { ok: false, error: String(err.message || err) }; }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /** Deja el plan en una hoja para revisarlo o copiarlo a Foco. */
@@ -91,6 +145,7 @@ function calcularPlan(piz, og, cfgRows, curvaRows) {
   var seccion = '';
   cfgRows.forEach(function (r) {
     var k = String(r[0] || '').trim(), v = String(r[1] || '').trim(), x = String(r[2] || '').trim();
+    if (k === 'Clave edición') return;   // nunca sale en el visor (solo la usa doPost)
     if (/^partida \(igual/i.test(k)) { seccion = 'sup'; return; }
     if (/^subcontratos/i.test(k)) { seccion = 'sub'; return; }
     if (k === 'Semanas a mostrar') { cfg.semanasVentana = /todo/i.test(v) ? 0 : Math.max(1, parseInt(v, 10) || 4); return; }

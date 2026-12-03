@@ -13,6 +13,15 @@ Publicado en https://newenantu.netlify.app (Netlify publica la carpeta `web/` en
   generada en el repo sgc-cdp con `herramientas/modelo3d/build_modelo3d.py`), unidades EMP/FUND/MURO/LOSA por piso y ciclo (C1 = mitad +x
   de la planta = oriente, C2 = poniente) con los códigos de PROJECT OG. Vistas: Real (estado de la pizarra), Programa (fechas de PROJECT OG
   por semana) y Desviación (real vs. programa al corte). Lo no iniciado queda translúcido. three.js r128 por CDN.
+  Etapas: Obra gruesa (pizarra), Cierres y EIFS, Terminaciones (D1–D4 = deptos x01–x04, como en la planta del módulo) y Urbanización.
+- **Avance compartido (03-12-2026)** `web/sync.js`: Cierres (`CIE`), Terminaciones (`TERM`) y Urbanización (`URB`) ya no quedan solo en el
+  navegador: cada tarea (objeto con `progress` o `pct`) se guarda en la hoja «AVANCE MODULOS» (modulo | ruta | estado | fecha | usuario)
+  vía `doPost` y se lee en `doGet` como `datos.modulos`. Escribir exige «Clave edición» en CONFIG APP (el parser la omite: no sale en el visor).
+  Primer uso en cada equipo: lo local con avance gana sobre una tarea en cero en la planilla (traspaso).
+- `web/urbanizacion.html` + `web/urbanizacion.json`: partidas del Plan Maestro (PROGRAMA NEWEN ANTU rev 1.1, cap. 3.1 AS, 3.2 AP, 3.3 ALL,
+  3.4 PAV; 473 partidas) enlazadas a los tramos/cámaras de `web/tramos/NA_*.json` (tramificado de la app SGC) por
+  `herramientas/urb_plan.py` (fuente `herramientas/plan_maestro_urb.json`, extraído del .mpp con MPXJ). Pavimentación del plan va por pasaje,
+  sin enlace a tramos; algunos nudos AP del plan no calzan con los del plano.
 - `herramientas/generar_pdf.py` PDF del PAC o del programa por subcontrato desde un JSON de datos (Playwright).
 
 ## Reglas
