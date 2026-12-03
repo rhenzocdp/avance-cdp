@@ -9,6 +9,10 @@ Publicado en https://newenantu.netlify.app (Netlify publica la carpeta `web/` en
 - `script/Codigo.gs` Apps Script de la planilla "Pizarra Programación Intermedia - Newen Antu"
   (ID 1H2MPUVoWukJV_WL64qLxy5gft0oH5EsMMHqDOgI4tV8). Lee PIZARRA, PROJECT OG, CONFIG APP y la curva de la planilla de avances.
   `calcularPlan()` es pura y se prueba con node (`module.exports`). Si cambia, el usuario debe pegarlo y publicar "Nueva versión".
+- `web/modelo3d.html` (03-12-2026) modelo 3D de avance de obra gruesa: torres desde los IFC estructurales (geometría en `web/modelo3d.json`,
+  generada en el repo sgc-cdp con `herramientas/modelo3d/build_modelo3d.py`), unidades EMP/FUND/MURO/LOSA por piso y ciclo (C1 = mitad +x
+  de la planta = oriente, C2 = poniente) con los códigos de PROJECT OG. Vistas: Real (estado de la pizarra), Programa (fechas de PROJECT OG
+  por semana) y Desviación (real vs. programa al corte). Lo no iniciado queda translúcido. three.js r128 por CDN.
 - `herramientas/generar_pdf.py` PDF del PAC o del programa por subcontrato desde un JSON de datos (Playwright).
 
 ## Reglas
