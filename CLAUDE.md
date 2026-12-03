@@ -13,7 +13,6 @@ Publicado en https://newenantu.netlify.app (Netlify publica la carpeta `web/` en
   generada en el repo sgc-cdp con `herramientas/modelo3d/build_modelo3d.py`), unidades EMP/FUND/MURO/LOSA por piso y ciclo (C1 = mitad +x
   de la planta = oriente, C2 = poniente) con los códigos de PROJECT OG. Vistas: Real (estado de la pizarra), Programa (fechas de PROJECT OG
   por semana) y Desviación (real vs. programa al corte). Lo no iniciado queda translúcido. three.js r128 por CDN.
-  **Alcance: solo obra gruesa** (decisión de Rhenzo 03-12-2026); cierres y terminaciones siguen en sus módulos.
 - `herramientas/generar_pdf.py` PDF del PAC o del programa por subcontrato desde un JSON de datos (Playwright).
 
 ## Reglas
