@@ -57,7 +57,7 @@
   <div class="acciones"><span class="chip" id="origen">Cargando…</span><a class="btn" href="index.html">← Inicio</a></div>
 </header>
 <div class="ctl">
-  <select id="etapa" aria-label="Etapa"><option value="OG">Obra gruesa</option><option value="CIE">Cierres y EIFS</option><option value="TERM">Terminaciones</option><option value="URB">Urbanización</option></select>
+  <div class="seg" id="capas"><button data-c="OG" class="on">Obra gruesa</button><button data-c="CIE" class="on">Cierres</button><button data-c="TERM" class="on">Terminaciones</button><button data-c="URB" class="on">Urbanización</button></div>
   <div class="seg" id="vistas"><button data-v="real" class="on">Real</button><button data-v="prog">Programa</button><button data-v="desv">Desviación</button></div>
   <select id="elem" aria-label="Elemento"><option value="">Todo</option><option value="FUND">Fundaciones</option><option value="MURO">Muros</option><option value="LOSA">Losas</option></select>
   <select id="piso" aria-label="Pisos visibles"><option value="4">Todos los pisos</option><option value="3">Hasta piso 3</option><option value="2">Hasta piso 2</option><option value="1">Solo piso 1</option></select>
@@ -72,6 +72,8 @@
   <div class="det" id="det" hidden></div>
 </div>
 <script src="datos.js"></script>
+<script src="sync.js"></script>
+<script>addEventListener('DOMContentLoaded', () => NA_SYNC.mostrar());</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -84,7 +86,7 @@ const fF = t => { const d = new Date(t); return String(d.getDate()).padStart(2, 
 const pF = s => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(s || '')); return m ? new Date(+m[3], m[2] - 1, +m[1]).getTime() : NaN; };
 function mezcla(a, b, t) { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b);
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
-const st = { etapa: 'OG', vista: 'real', elem: '', piso: 4, est: true, sel: '', t: 0, corte: 0, semanas: [] };
+const st = { capas: { OG: 1, CIE: 1, TERM: 1, URB: 1 }, vista: 'real', elem: '', piso: 4, est: true, sel: '', t: 0, corte: 0, semanas: [] };
 /* Avance de los módulos (Cierres, Terminaciones, Urbanización): de la planilla (datos.modulos) o, si aún no está, de este equipo */
 const MOD = { TERM: null, CIE: null, URB: null }, LOCAL = { TERM: 'NA_V7_TERMINACIONES', CIE: 'NA_V7_CIERRES', URB: 'NA_V7_URB' };
 const PESO_TERM = { A1: 6, A2: 6, A3: 6, A4: 6, A5: 6, A6: 6, A7: 6, A8: 6, A9: 5, A10: 5, A11: 5, A12: 5, A13: 5, A14: 5, A15: 5, A16: 5, A17: 8, B1: 34, B2: 33, B3: 33 };
@@ -183,8 +185,10 @@ function construir(D) {
     for (let f = 1; f <= 4; f++) {
       const y0 = NB[f - 1] + .06, hh = NT[f - 1] - NB[f - 1] - .12;
       ['TERM', 'CIE'].forEach(et => {
-        Object.entries(DX).forEach(([d, [x, z]]) => caja(unidad(`${et}-${t}-${f}0${d.slice(1)}`, 'DEPTO', f, `Depto ${f}0${d.slice(1)} (${d})`, { etapa: et, t, d }), g, x, y0, z, 10.4, hh, 5.8));
-        caja(unidad(`${et}-${t}-P${f}-COMUN`, 'COMUN', f, `Áreas comunes piso ${f}`, { etapa: et, t, d: 'COMUN' }), g, -1.35, y0, -5.9, 2.7, hh, 11.8);
+        // Capas anidadas para verlas juntas: cierres un poco adentro de la estructura, terminaciones más adentro
+        const k = et === 'CIE' ? .45 : 1.1, kv = et === 'CIE' ? .12 : .35;
+        Object.entries(DX).forEach(([d, [x, z]]) => caja(unidad(`${et}-${t}-${f}0${d.slice(1)}`, 'DEPTO', f, `Depto ${f}0${d.slice(1)} (${d})`, { etapa: et, t, d }), g, x + k, y0 + kv, z + k, 10.4 - 2 * k, hh - 2 * kv, 5.8 - 2 * k));
+        caja(unidad(`${et}-${t}-P${f}-COMUN`, 'COMUN', f, `Áreas comunes piso ${f}`, { etapa: et, t, d: 'COMUN' }), g, -1.35 + k / 3, y0 + kv, -5.9 + k, 2.7 - 2 * k / 3, hh - 2 * kv, 11.8 - 2 * k);
       });
       const uf = unidad(`CIE-${t}-P${f}-FACH`, 'FACH', f, `Fachada piso ${f} · andamios y EIFS`, { etapa: 'CIE', t, d: 'FACH' });
       [[-12.25, -6.35, 24.5, .25], [-12.25, 6.1, 24.5, .25], [-12.25, -6.1, .25, 12.2], [12, -6.1, .25, 12.2]].forEach(([x, z, w, d]) => caja(uf, g, x, NB[f - 1], z, w, NT[f - 1] - NB[f - 1] + .15, d));
@@ -216,7 +220,7 @@ function construir(D) {
   cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
     const r = cv.getBoundingClientRect(); ms.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ms, R.cam);
-    const h = ray.intersectObjects(R.meshes.filter(m => m.visible), false)[0]; elegir(h ? h.object.userData.code : ''); });
+    const hs = ray.intersectObjects(R.meshes.filter(m => m.visible), false), h = hs.find(x => !x.object.userData.fantasma && x.object.material.opacity >= .5) || hs.find(x => !x.object.userData.fantasma) || hs[0]; elegir(h ? h.object.userData.code : ''); });
   R.ctl.target.set(0, 3, -2); R.cam.position.set(-40, 62, 78);
   const tam = () => { const s = $('#escena'); R.ren.setSize(s.clientWidth, s.clientHeight, false); R.cam.aspect = s.clientWidth / s.clientHeight; R.cam.updateProjectionMatrix(); };
   new ResizeObserver(tam).observe($('#escena')); tam();
@@ -227,15 +231,19 @@ function construir(D) {
 
 function pintar() {
   const T = THREE, cuenta = {};
-  U.forEach(u => { const vis = u.etapa === st.etapa && (st.etapa !== 'OG' || !st.elem || u.tipo === st.elem) && (u.f || 0) <= st.piso, e = vis ? estado(u) : null; if (e && vis) cuenta[e.k] = (cuenta[e.k] || 0) + 1;
+  const C_ = st.capas, adentro = { OG: C_.CIE || C_.TERM, CIE: C_.TERM, TERM: 0, URB: 0 };
+  U.forEach(u => { const vis = !!C_[u.etapa] && (u.etapa !== 'OG' || !st.elem || u.tipo === st.elem) && (u.f || 0) <= st.piso,
+      e = vis && (st.vista === 'real' || u.etapa === 'OG' || u.etapa === 'URB') ? estado(u) : null; if (e && vis) cuenta[e.k] = (cuenta[e.k] || 0) + 1;
     const fantasma = !e || e.k === 'pend';   // lo que no ha empezado queda translúcido: se ve «crecer» la obra
-    u.m.forEach(m => { m.visible = vis; const mt = m.material; mt.color = new T.Color(e ? e.c : '#2a2f35');
-      mt.opacity = fantasma ? .05 : u.tipo === 'MURO' ? .88 : 1; mt.depthWrite = !fantasma;
+    // con capas interiores activas, las exteriores se vuelven translúcidas para ver lo de adentro
+    const op = fantasma ? .05 : adentro[u.etapa] ? (u.tipo === 'LOSA' || u.tipo === 'FUND' ? .5 : u.tipo === 'FACH' ? .45 : .3) : u.tipo === 'MURO' ? .88 : 1;
+    u.m.forEach(m => { m.visible = vis; m.userData.fantasma = fantasma; const mt = m.material; mt.color = new T.Color(e ? e.c : '#2a2f35');
+      mt.opacity = op; mt.depthWrite = op >= .9;
       if (u.code === st.sel) mt.color.lerp(new T.Color('#ffffff'), .45); }); });
   R.struct.forEach(m => { const k = m.userData.lv; m.visible = st.est && (k <= st.piso || (k === 5 && st.piso === 4)); });
-  R.stMat.opacity = st.etapa === 'URB' ? .04 : .14;
-  $('#ley').innerHTML = LEY[st.vista].filter(([k]) => st.etapa === 'OG' || k !== 'sem').map(([k, t, c]) => `<span><i style="background:${c}"></i>${t} <b>${cuenta[k] || 0}</b></span>`).join('') +
-    `<span class="q">${st.vista === 'real' ? (st.etapa === 'OG' ? 'Estado según la pizarra · corte ' + esc(datos.semana.corte) : 'Avance ' + ETQ[st.etapa] + (MOD.fuente ? ' · ' + MOD.fuente : '')) : st.vista === 'prog' ? 'Según PROJECT OG al ' + fF(st.t) : 'Real vs. programa al corte ' + esc(datos.semana.corte)}</span>`;
+  R.stMat.opacity = (C_.OG || C_.CIE || C_.TERM) ? .14 : .04;
+  $('#ley').innerHTML = LEY[st.vista].filter(([k]) => C_.OG || k !== 'sem').map(([k, t, c]) => `<span><i style="background:${c}"></i>${t} <b>${cuenta[k] || 0}</b></span>`).join('') +
+    `<span class="q">${st.vista === 'real' ? 'Obra gruesa según la pizarra (corte ' + esc(datos.semana.corte) + ') · cierres, terminaciones y urbanización: ' + (MOD.fuente || '') : (st.vista === 'prog' ? 'Programa al ' + fF(st.t) : 'Real vs. programa al corte ' + esc(datos.semana.corte)) + ' · obra gruesa y urbanización (cierres y terminaciones no tienen programa por unidad)'}</span>`;
 }
 const NOMBRE = {"TERMA1": "Revestimiento Zona Seca", "TERMA2": "Revestimiento Zona Húmeda", "TERMA3": "Enlucido Cielo y Afinado", "TERMA4": "Empastado Muro Deptos", "TERMA5": "Cerámica", "TERMA6": "Piso Flotante", "TERMA7": "Puerta Acceso Depto", "TERMA8": "Puerta Interiores", "TERMA9": "Ventilación Pasiva", "TERMA10": "Cornisas", "TERMA11": "Pilastra", "TERMA12": "Guardapolvo", "TERMA13": "Endolado", "TERMA14": "Sellos Hermeticidad", "TERMA15": "Látex", "TERMA16": "Pintura Intumescente", "TERMA17": "Esmalte al Agua", "TERMA18": "Aseo y Limpieza Entrega", "TERMB1": "Empastado Áreas Comunes", "TERMB2": "Cerámica Áreas Comunes", "TERMB3": "Puertas Acceso Áreas Comunes", "CIEA1": "Antepechos de Ventanas", "CIEA2": "Instalación Ventanas (Deptos)", "CIEA3": "Tabiques Interiores", "CIEA4": "Shaft y Zócalos Sanitarios", "CIEA5": "Balcones y Barandas", "CIEB1": "Instalación Ventanas (Áreas Comunes)", "CIEB2": "Shaft Áreas Comunes", "CIEB3": "Montaje Escalera Metálica", "CIEC1": "Armado de andamios", "CIEC2": "Impermeabilización de rasgos", "CIEC3": "EIFS: Pegado EPS", "CIEC4": "EIFS: Malla + Base Coat", "CIEC5": "EIFS: Terminación acrílica", "CIEC6": "Desarmado de andamios", "CIED_1": "Techumbre: impermeabilización", "CIED_2": "Techumbre: cerchas y costaneras", "CIED_3": "Techumbre: alero y tapacán", "CIED_4": "Techumbre: cubierta", "CIED_5": "Techumbre: hojalatería", "CIED_6": "Techumbre: aislación", "CIED_7": "Techumbre: gatera", "CIED_8": "Bajadas de PVC", "CIED_9": "Acceso torre (cercha, rampa, entramado)"};
 function elegirModulo(u, det) {
@@ -298,13 +306,9 @@ function elegir(code) {
 document.querySelectorAll('#vistas button').forEach(b => b.onclick = () => { st.vista = b.dataset.v;
   document.querySelectorAll('#vistas button').forEach(x => x.classList.toggle('on', x === b)); $('#fecha').hidden = st.vista !== 'prog'; if (R) { pintar(); if (st.sel) elegir(st.sel); } });
 $('#elem').onchange = e => { st.elem = e.target.value; if (R) pintar(); };
-$('#etapa').onchange = e => { st.etapa = e.target.value; st.sel = ''; $('#det').hidden = true;
-  const conProg = st.etapa === 'OG' || st.etapa === 'URB';
-  document.querySelectorAll('#vistas button').forEach(b => { b.disabled = !conProg && b.dataset.v !== 'real'; });
-  if (!conProg && st.vista !== 'real') document.querySelector('#vistas [data-v=real]').click();
-  $('#elem').hidden = st.etapa !== 'OG'; $('#piso').hidden = st.etapa === 'URB';
-  if (st.etapa === 'URB') { st.piso = 4; $('#piso').value = '4'; }
-  if (R) pintar(); };
+document.querySelectorAll('#capas button').forEach(b => b.onclick = () => { const c = b.dataset.c; st.capas[c] = st.capas[c] ? 0 : 1;
+  b.classList.toggle('on', !!st.capas[c]); if (st.sel && byId[st.sel] && !st.capas[byId[st.sel].etapa]) { st.sel = ''; $('#det').hidden = true; }
+  $('#elem').hidden = !st.capas.OG; if (R) pintar(); });
 $('#piso').onchange = e => { st.piso = +e.target.value; if (R) pintar(); };
 $('#bEst').onclick = e => { st.est = !st.est; e.currentTarget.classList.toggle('on', st.est); if (R) pintar(); };
 $('#sl').oninput = e => { st.t = st.semanas[+e.target.value]; $('#slTxt').textContent = fF(st.t); if (R) pintar(); };

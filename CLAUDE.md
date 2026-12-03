@@ -13,7 +13,9 @@ Publicado en https://newenantu.netlify.app (Netlify publica la carpeta `web/` en
   generada en el repo sgc-cdp con `herramientas/modelo3d/build_modelo3d.py`), unidades EMP/FUND/MURO/LOSA por piso y ciclo (C1 = mitad +x
   de la planta = oriente, C2 = poniente) con los códigos de PROJECT OG. Vistas: Real (estado de la pizarra), Programa (fechas de PROJECT OG
   por semana) y Desviación (real vs. programa al corte). Lo no iniciado queda translúcido. three.js r128 por CDN.
-  Etapas: Obra gruesa (pizarra), Cierres y EIFS, Terminaciones (D1–D4 = deptos x01–x04, como en la planta del módulo) y Urbanización.
+  Capas combinables (botones, todas a la vez): Obra gruesa (pizarra), Cierres y EIFS, Terminaciones (D1–D4 = deptos x01–x04, como en la
+  planta del módulo) y Urbanización; anidadas (cierres dentro de la estructura, terminaciones más adentro) y las exteriores se vuelven
+  translúcidas cuando hay capas interiores activas. El toque elige el elemento con avance más cercano. ☁ (sync.js) también en portada y modelo.
 - **Avance compartido (03-12-2026)** `web/sync.js`: Cierres (`CIE`), Terminaciones (`TERM`) y Urbanización (`URB`) ya no quedan solo en el
   navegador: cada tarea (objeto con `progress` o `pct`) se guarda en la hoja «AVANCE MODULOS» (modulo | ruta | estado | fecha | usuario)
   vía `doPost` y se lee en `doGet` como `datos.modulos`. Escribir exige «Clave edición» en CONFIG APP (el parser la omite: no sale en el visor).

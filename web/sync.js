@@ -101,5 +101,7 @@ const NA_SYNC = (() => {
   }
   /** Llamar después de cada cambio (en saveData del módulo). */
   function guardar(modulo, obj) { programar(modulo, obj); }
-  return { cargar, guardar, aplanar };
+  /** Muestra el indicador ☁ en páginas que no editan (portada, modelo 3D) para poder ingresar la clave desde ahí. */
+  function mostrar() { const c = ls.get(K_CLAVE); pintar(c ? 'Clave de edición ingresada en este equipo' : 'Sin clave de edición · toca para ingresarla', c ? 'ok' : 'aviso'); }
+  return { cargar, guardar, aplanar, mostrar };
 })();
