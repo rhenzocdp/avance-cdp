@@ -1,0 +1,32 @@
+/* Ajustes a mano (se agregan al final de tema.css) */
+.btema{position:absolute;top:3px;right:3px;width:18px;height:18px;padding:2px;border:0;background:none;color:#9aa1aa;opacity:.5;cursor:pointer;line-height:0;z-index:30}
+.btema::after{content:"";position:absolute;inset:-3px -3px -10px -10px}
+.btema:hover,.btema:focus-visible{opacity:1}
+.btema svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btema .lu,html.dia .btema .so{display:none}html.dia .btema .lu{display:inline}
+@media print{.btema{display:none!important}}
+
+/* Encabezados de módulo y visores: conservan texto claro sobre fondo oscuro. Se devuelven ahí las variables de la noche. */
+html.dia body>header:not(.barra),html.dia .viewer-container,html.dia .canvas-zone,html.dia .canvas-container{color:#EAF0F8;
+  --text-light:#f0f4f8;--text-main:#f0f4f8;--text-muted:#A9BAD3;--bg-main:#0A1F42;--bg-panel:#0E2750;--bg-card:#0E2750;--bg-dark:#0A1F42;--panel-dark:#0E2750;--card-dark:#0E2750;
+  --border-color:#2A4C80;--border-col:#2A4C80;--brand-blue:#123B78;--corp-blue:#123B78;--primary-blue:#123B78;--brand-red:#C00000;--corp-red:#C00000;--accent-red:#C00000}
+html.dia body>header:not(.barra){background:linear-gradient(90deg,#0B2B5C,#123B78);box-shadow:none}
+html.dia body>header:not(.barra) :is(.quick-bar,.kpi-box,.kpi-card){background:rgba(6,21,46,.45)}
+html.dia .barra{border-bottom:3px solid #C00000}
+html.dia .sol{--sol:#0B2B5C}
+html.dia .escena .tip{background:rgba(26,29,33,.88);color:#cbd5e1}
+html.dia .papel{box-shadow:0 1px 2px rgba(11,43,92,.08),0 8px 24px rgba(11,43,92,.1)}
+/* Porcentajes con color de semáforo sobre blanco: se oscurecen para que se lean */
+html.dia :is(#towers-summary-bars,#level-units-cards,#pac-active-list) span[style*="color"]:not([style*="var("]){filter:brightness(.68) saturate(1.5)}
+html.dia #towers-summary-bars div[style*="#0D0F11"]{background:#E3EAF3!important}html.dia #towers-summary-bars>div[style*="rgba(42"]{background:#E6F4FB!important}
+html.dia #pac-active-list div[style*="#cbd5e1"]{color:#1A2433!important}
+html.dia #globalProgressBadge{color:#0B2B5C!important}
+/* Curva de la portada */
+html.dia #grafico [stroke="#2a2f36"]{stroke:#E1E7EF}html.dia #grafico [stroke="#f5a524"]{stroke:#0B2B5C}html.dia #grafico [fill="#f5a524"]{fill:#C00000}html.dia #grafico [fill="#7d8590"]{fill:#55627A}
+html.dia body>header:not(.barra),html.dia .canvas-zone{--pac-gold:#FFCB62}
+html.dia .pac-badge-legend{color:#FFCB62}
+html.dia .side-sec-header,html.dia .modal-header{background:#0B2B5C!important}html.dia :is(.side-sec-header,.modal-header) h3,html.dia .modal-header .modal-close{color:#fff!important}
+html.dia .programado{color:#fff!important}
+html.dia #right-level-tag{color:#1D4E95!important}
+html.dia .btn-action.danger{background:#fff;color:#C00000;border-color:#E3B9B9}
+html.dia #kAtr{filter:brightness(.6) saturate(1.8)}html.dia .grupo span[style*="#f4a19c"]{color:#B3121B!important}
