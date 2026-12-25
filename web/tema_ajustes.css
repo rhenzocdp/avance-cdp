@@ -1,9 +1,16 @@
 /* Ajustes a mano (se agregan al final de tema.css) */
-.btema{position:absolute;top:3px;right:3px;width:18px;height:18px;padding:2px;border:0;background:none;color:#9aa1aa;opacity:.5;cursor:pointer;line-height:0;z-index:30}
-.btema::after{content:"";position:absolute;inset:-3px -3px -10px -10px}
-.btema:hover,.btema:focus-visible{opacity:1}
-.btema svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body>header{padding-right:62px!important}body>header:not(.barra){position:relative}
+.btema{position:absolute;top:50%;right:13px;width:36px;height:36px;margin:-18px 0 0;padding:0;display:grid;place-items:center;border:1px solid #3a4048;border-radius:50%;background:rgba(255,255,255,.05);color:#c3c9d1;cursor:pointer;line-height:0;z-index:30;transition:color .15s,border-color .15s,transform .1s}
+.btema::after{content:"";position:absolute;inset:-5px}
+.btema:hover,.btema:focus-visible{border-color:currentColor}.btema:active{transform:scale(.94)}
+html.dia .barra .btema{background:#fff;color:#55627A;border-color:#D5DDE8}html.dia header:not(.barra) .btema{border-color:rgba(255,255,255,.45);color:#fff}
+.btema svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btema .lu,html.dia .btema .so{display:none}html.dia .btema .lu{display:inline}
+/* Teléfono: título y botón en la primera línea; filtros e indicadores debajo, a todo el ancho */
+@media(max-width:760px){body>header{flex-wrap:wrap!important;gap:10px!important;height:auto!important;padding:10px 14px!important}
+body>header>*:not(.btema){flex:1 1 100%!important;min-width:0;max-width:100%}body>header>*:first-child{padding-right:50px;min-height:44px}
+body>header select{max-width:100%}body>header :is(h1){font-size:14px!important}.btema{top:14px;margin:0}
+body>header:not(.barra)>div:first-child :is(p,span){font-size:11px!important}}
 @media print{.btema{display:none!important}}
 
 /* Encabezados de módulo y visores: conservan texto claro sobre fondo oscuro. Se devuelven ahí las variables de la noche. */

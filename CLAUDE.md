@@ -29,7 +29,7 @@ Publicado en https://newenantu.netlify.app (Netlify publica la carpeta `web/` en
 ## Reglas
 - Editar en el lugar con cambios mínimos; no reescribir módulos completos (obra_gruesa/cierres/terminaciones tienen planos CAD grandes).
 - Tema (25-12-2026, Rhenzo): **parte siempre en día con la paleta institucional CDP** (azul #0B2B5C, rojo #C00000); la noche es el grafito + ámbar original.
-  Botón discreto arriba a la derecha (`web/tema.js`, se recuerda por equipo en `cdp_tema`; desde la intranet llega `?tema=claro|oscuro`). El CSS de las páginas se
+  Botón redondo de 36 px a la derecha del encabezado, a media altura (Rhenzo, 25-12-2026; `web/tema.js`, se recuerda por equipo en `cdp_tema`; desde la intranet llega `?tema=claro|oscuro`). El CSS de las páginas se
   escribe en oscuro y `python3 herramientas/tema_dia.py` genera `web/tema.css` (correrlo después de tocar cualquier CSS; ajustes a mano en `web/tema_ajustes.css`).
   Planos CAD, 3D y encabezados de módulo siguen oscuros de día.
 - Plan de ataque T5 → T1 → T2 → T4 → T3. Supervisor Ignacio Fuentes. Semana viernes a jueves, corte jueves.
